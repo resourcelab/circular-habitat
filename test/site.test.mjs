@@ -11,6 +11,7 @@ import { walk } from '../scripts/lib/content.mjs';
 import { crawlDir, extractLinks } from '../scripts/check-links.mjs';
 import { listZip } from '../scripts/lib/zip.mjs';
 import { FORBIDDEN_RE } from '../scripts/lib/util.mjs';
+import { libraryPage } from '../site/templates/pages.mjs';
 
 const contentDir = path.resolve(ROOT, process.env.CONTENT_DIR ?? 'content');
 const out = fs.mkdtempSync(path.join(os.tmpdir(), 'ch-site-test-'));
@@ -82,6 +83,57 @@ test('no third-party requests: pages load only local css/js/images', () => {
     const html = fs.readFileSync(path.join(out, f), 'utf8');
     for (const m of html.matchAll(/<(?:link|script|img)\b[^>]*\b(?:href|src)="([^"]*)"/g)) assert.ok(!/^(?:[a-z]+:)?\/\//i.test(m[1]), `${f}: external resource ${m[1]}`);
   }
+});
+
+test('missing difficulty shows Not rated yet, and the filter stays hidden until a build is rated', () => {
+  const library = fs.readFileSync(path.join(out, 'library/index.html'), 'utf8');
+  assert.equal(library.includes('id="f-difficulty"'), false);
+  assert.match(library, /<dt>Difficulty<\/dt><dd>Not rated yet<\/dd>/);
+  for (const slug of buildSlugs()) {
+    const html = fs.readFileSync(path.join(out, 'builds', slug, 'index.html'), 'utf8');
+    const glance = html.slice(html.indexOf('id="glance"'), html.indexOf('id="overview"'));
+    assert.match(glance, /<dt>Difficulty<\/dt><dd>Not rated yet<\/dd>/, slug);
+    assert.equal(glance.includes('Not in source'), false, `${slug} glance still marks difficulty as not in source`);
+  }
+  const sample = (difficulty) => ({
+    slug: 'sample',
+    planFiles: [],
+    data: { title: 'Sample', building_type: 'house', style: 'stick-framing', difficulty, footprint: { as_stated_in_source: '1 m' } },
+  });
+  const hidden = libraryPage({ builds: [sample(null)] });
+  assert.equal(hidden.includes('id="f-difficulty"'), false);
+  assert.match(hidden, /Not rated yet/);
+  const shown = libraryPage({ builds: [sample('intermediate')] });
+  assert.match(shown, /id="f-difficulty"/);
+  assert.match(shown, /<option value="intermediate">intermediate<\/option>/);
+  assert.equal(shown.includes('Not rated yet'), false);
+});
+
+test('sauna footprint keeps the source statement and flags the conflict', () => {
+  const html = fs.readFileSync(path.join(out, 'builds/timber-frame-sauna/index.html'), 'utf8');
+  const statement = "240 sf (page title); URL slug 'studio-12x16' (12 x 16 ft = 192 sf) conflicts; plan dimensions not stated";
+  const glance = html.slice(html.indexOf('id="glance"'), html.indexOf('id="overview"'));
+  assert.ok(glance.includes(`<dt>Footprint (as stated in source)</dt><dd>${statement} <span class="chip chip-conflict">Source conflict</span></dd>`));
+  assert.equal(glance.includes('The source’s own figures conflict.'), false);
+  assert.match(html, /<h1>Timber frame sauna \(adapted shell\)<\/h1>\n<p class="under-title">Built on a stick-framed shell; timber-frame details are not in the source\.<\/p>/);
+  assert.match(html, /<span class="chip">Stick framing<\/span>/);
+});
+
+test('cabin building-type note is the frontmatter comment, verbatim', () => {
+  const html = fs.readFileSync(path.join(out, 'builds/straw-bale-cabin/index.html'), 'utf8');
+  assert.match(html, /<span class="chip">House<\/span>/);
+  assert.ok(html.includes('source is a 900 sq ft two-bedroom house; &quot;cabin&quot; is our working title'));
+});
+
+test('compost toilet labels German plan files from the package notes', () => {
+  const html = fs.readFileSync(path.join(out, 'builds/compost-toilet/index.html'), 'utf8');
+  const plans = html.slice(html.indexOf('id="plans"'), html.indexOf('id="materials"'));
+  assert.match(html, /<p class="note">Original source in German; English translation by Circular Habitat<\/p>/);
+  assert.match(plans, /Anleitung Kompost-Toiletten\.pdf<\/span> <span class="chip chip-lang">German<\/span>/);
+  assert.match(plans, /Rücken\.png<\/span> <span class="chip chip-lang">German<\/span>/);
+  assert.match(plans, /Front\.png<\/span> <span class="chip chip-lang">German<\/span>/);
+  assert.match(plans, /README\.md<\/span> <span class="chip chip-lang">German and English<\/span>/);
+  assert.equal(/SOURCES\.md<\/span> <span class="chip chip-lang">/.test(plans), false);
 });
 
 test('forbidden word is absent from output, generator, site, tests and docs', () => {

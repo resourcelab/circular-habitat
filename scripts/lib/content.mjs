@@ -17,12 +17,42 @@ export function walk(dir, base = dir) {
   return out;
 }
 
+/** Inline `# comment` on a top-level key, ignoring hashes inside quotes. */
+export function inlineComments(yaml) {
+  const comments = {};
+  for (const line of yaml.split(/\r?\n/)) {
+    if (!line.trim() || /^\s/.test(line)) continue;
+    const key = /^([A-Za-z0-9_]+)\s*:/.exec(line);
+    if (!key) continue;
+    const text = commentOnLine(line);
+    if (text) comments[key[1]] = text;
+  }
+  return comments;
+}
+
+function commentOnLine(line) {
+  let quote = null;
+  for (let i = 0; i < line.length; i++) {
+    const c = line[i];
+    if (quote) {
+      if (c === quote && line[i - 1] !== '\\') quote = null;
+      continue;
+    }
+    if (c === '"' || c === "'") { quote = c; continue; }
+    if (c === '#') {
+      const text = line.slice(i + 1).trim();
+      return text || null;
+    }
+  }
+  return null;
+}
+
 export function parseFrontmatter(text, where) {
   const m = /^---\r?\n([\s\S]*?)\r?\n---\r?\n?([\s\S]*)$/.exec(text);
   if (!m) throw new Error(`${where}: missing YAML frontmatter`);
   const data = yaml.load(m[1]);
   if (!data || typeof data !== 'object') throw new Error(`${where}: frontmatter is not a mapping`);
-  return { data, body: m[2] };
+  return { data, body: m[2], comments: inlineComments(m[1]) };
 }
 
 /** Load every build package under <contentDir>/builds/<slug>/. Read-only. */
@@ -40,7 +70,7 @@ export function loadContent(contentDir) {
     const files = walk(dir);
     if (!files.includes('build.md')) { problems.push(`${slug}: no build.md, skipped`); continue; }
     const read = (rel) => (files.includes(rel) ? fs.readFileSync(path.join(dir, rel), 'utf8') : null);
-    const { data, body } = parseFrontmatter(read('build.md'), `${slug}/build.md`);
+    const { data, body, comments } = parseFrontmatter(read('build.md'), `${slug}/build.md`);
     if (data.slug !== slug) problems.push(`${slug}/build.md: frontmatter slug "${data.slug}" does not match folder name`);
     for (const rel of files) {
       if (TEXT_EXT.has(path.extname(rel).toLowerCase()) && FORBIDDEN_RE.test(fs.readFileSync(path.join(dir, rel), 'utf8'))) {
@@ -54,7 +84,7 @@ export function loadContent(contentDir) {
       if (!ok) problems.push(`${slug}/build.md: plan_files path not found: ${p}`);
     }
     builds.push({
-      slug, dir, files, data, body,
+      slug, dir, files, data, body, comments,
       manual: read('manual.md'),
       materialsCsv: read(typeof data.materials_list === 'string' ? data.materials_list : 'materials.csv'),
       toolsCsv: read(typeof data.tools_list === 'string' ? data.tools_list : 'tools.csv'),
