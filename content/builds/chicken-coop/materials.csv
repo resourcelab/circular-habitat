@@ -1,0 +1,14 @@
+item,size_as_printed,quantity,unit,notes
+Plywood sheet,"4' x 8', 1/2"" or 3/4""",1,sheet,Thickness choice not resolved in source
+Dimensional lumber 2x4,"10' 2"" x 4""",1,pcs,
+Dimensional lumber 2x2,"8' 2"" x 2""",6,pcs,
+Screws,"2 1/2""",1,lb,
+Screws,"1 1/4""",1,lb,
+Roofing material (rubber / tar paper / shingles etc.),,15,ft2,"Printed as 15'2"
+Self-closing hinges with screws,"1""",3,pair,Above doors
+Slide latches with screws,,3,pcs,
+Sheet metal ridge angle,,3,ft,
+Handle for roof removal,,2,pcs,
+Utility stapler (optional),,[Not in source],,Optional per source
+Wood glue (optional),,[Not in source],,Optional per source
+Paint (optional),,[Not in source],,Optional per source
