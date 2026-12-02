@@ -1,0 +1,52 @@
+item,spec_as_printed,quantity,unit,sheet,notes
+Straw bales,"Typical 2-string bale, ±14"" x ±18"" x ±40""",357,bales,S02,Total bales as printed
+Concrete slab,"5"" C.I.P. monolithic thickened-edge; f'c 3000 psi at 28 days, normal weight; max slump 3"" slabs/footings",[Not in source],,S03 S13,Volume not stated
+Welded wire fabric,"6x6 W2.9 (detail C); 6x6-W2.9xW2.9 W.W.F. (detail D); ASTM A 135 sheets only (as printed)",[Not in source],,S03 S13,
+Rebar #4,#4 @ 16 in O.C. (slab),[Not in source],,S13 D,Spacing stated; length/count not stated
+Rebar #5,2-#5 bottom and 1-#5 top in thickened edge,3 per section,bars per section,S13 D,Total length not stated
+Rebar pins #3,"#3 x 4'-0"" rebar pin @ 4'-0"" O.C.",[Not in source],,S13 A,Spacing stated; count not stated
+Fibermesh,"ASTM C-116 type III 4.1.3 (as printed), 100% homopolymer polypropylene fibrillated fibres",1.5,lb per cubic yard of concrete,S03 note 7,Rate stated; total not stated
+Gravel,Under slab (with Insultarp),[Not in source],,S03,
+Sand,"6"" sand w/ vapor barrier / Insultarp",[Not in source],,S13 C,
+Vapor barrier / Insultarp,Under slab,[Not in source],,S03 S13 C,
+Below-grade foam insulation,"2"" below-grade rated foam insulation",[Not in source],,S13 C,
+Slab edge and skirt insulation,As required for site-specific frost-protected shallow foundation,[Not in source],,S03,
+Formed flashing,"To 6"" below grade (insulation protection)",[Not in source],,S13 C,
+Weep screed,At base of plaster,[Not in source],,S12 S13 C,
+Rigid PVC conduit,"3"" rigid PVC conduit for electrical, telephone, cable as required",[Not in source],,S03 note 9,
+Toe-up sill,Built up 2x 'toe-up' sill,[Not in source],,S12,
+Rigid insulation thermal break,Salvage material from F.P.S.F.,[Not in source],,S12,
+Base plate,4x6 base,[Not in source],,S13 D,
+Anchor bolts,"5/8"" dia. A.B. @ 48"" O.C.",[Not in source],,S13 D,Spacing stated; count not stated
+J-mold,"1/8"" AFF above sealant and backer rod",[Not in source],,S12,
+TJI/BCI runners,"9-1/2"" TJI/BCI runners both sides of RBA",[Not in source],,S13 A S06,
+TJI blocking,"9-1/2"" TJI blocking @ 4'-0"" O.C.",[Not in source],,S13 A S06,Spacing stated; count not stated
+RBA plywood,"1/2"" plywood top and bottom; typ. straight section 2' x 8'; corners full sheet cut to L",[Not in source],,S06 S13 A,
+Nails,"8d sinkers @ 4"" O.C. (RBA nailing pattern)",[Not in source],,S06,
+2x8 blocking,At RBA,[Not in source],,S13 A,
+Loose straw infill,In RBA,[Not in source],,S06 S13 A,
+Cross-bracing straps 14 GA,Coil strap,[Not in source],,S07 S08 S13 B,Number and length not stated
+Cross-bracing straps 16 GA,Coil strap,[Not in source],,S13 B,Number and length not stated
+Stainless Kwik bolts at 14 GA strap,"3/8"" x 3"" stainless",18,per strap connection,S13 B,Total not stated
+Stainless Kwik bolts at 16 GA strap,"3/8"" x 3"" stainless",6,per strap connection,S13 B,Total not stated
+Screws at 14 GA strap (RBA),"#12 x 2"" @ 5""",18,per strap,S13 B,Total not stated
+Screws at 16 GA strap (RBA),"#12 x 2"" @ 4""",14,per strap,S13 B,Total not stated
+Window bucks,Plywood and 2x4 built-up,[Not in source],,S12,
+Lath baskets,Lath 'basket' filled with straw above each window and door buck,[Not in source],,S12,
+Metal lath,For 3-coat stucco both sides,[Not in source],,S12,
+Stucco,3-coat stucco both sides of bale wall,[Not in source],,S12,Plaster type and mix not stated
+Ripped plywood screed,Use salvaged material,[Not in source],,S12,
+Cedar trim,"4"" cedar trim typical",[Not in source],,S12,
+Gypsum board ceiling,Screwed to bottom chord of truss,[Not in source],,S12,
+Prefab trusses (alternate gable roof),"Truss type A: span 30'-0"", rise 7'-10"", 27°, top chord 19'-0""; @ 2'-0"" O.C.",[Not in source],,S05 S13 A,Count not stated; truss design by others
+Pyramid roof framing (primary roof),Conventionally framed; structural by others,[Not in source],,S05,
+Hurricane clips,At each truss end,[Not in source],,S13 A,
+A35 connectors,"A35 @ 24"" O.C.; outlooks w/ A35 to truss",[Not in source],,S13,
+Outlooks,"2x6 or rustic outlook @ 24""",[Not in source],,S13,
+Gable end truss,,[Not in source],,S13,
+Batt insulation,Lay-in batt insulation,[Not in source],,S13 A,Thickness not stated
+Roofing,Roofing over ice and water shield over roof diaphragm (standing-seam metal per project page),[Not in source],,S13,
+Corrugated metal siding,Vertically mounted (gable),[Not in source],,S13,
+Windows,Window assemblies,[Not in source],,S04 S07-S12,Sizes and count not stated
+Exterior doors,New exterior door; metal threshold over flashing,[Not in source],,S12,Sizes and count not stated
+Roll flashing,Exterior roll flashing at door threshold,[Not in source],,S12,
