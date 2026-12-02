@@ -85,7 +85,7 @@ export function loadContent(contentDir) {
     }
     builds.push({
       slug, dir, files, data, body, comments,
-      manual: read('manual.md'),
+      manual: read(typeof data.manual === 'string' && data.manual.trim() ? data.manual : 'manual.md'),
       materialsCsv: read(typeof data.materials_list === 'string' ? data.materials_list : 'materials.csv'),
       toolsCsv: read(typeof data.tools_list === 'string' ? data.tools_list : 'tools.csv'),
       provenance: read('provenance.md'),
@@ -94,7 +94,7 @@ export function loadContent(contentDir) {
       planFiles,
     });
   }
-  builds.sort((a, b) => String(a.data.title).localeCompare(String(b.data.title)));
+  builds.sort((a, b) => String(a.data.title).localeCompare(String(b.data.title), 'en'));
 
   // The safety note is fixed text; take it from the content and require that all builds agree.
   const notes = builds.map((b) => extractSafetyNote(b.body)).filter(Boolean);

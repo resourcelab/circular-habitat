@@ -3,7 +3,7 @@
 export function planDownloads(b) {
   const roleOf = (rel) => {
     if (rel === 'build.md') return 'record';
-    if (rel === 'manual.md') return 'manual';
+    if (rel === (typeof b.data.manual === 'string' && b.data.manual.trim() ? b.data.manual : 'manual.md')) return 'manual';
     if (rel === (typeof b.data.materials_list === 'string' ? b.data.materials_list : 'materials.csv')) return 'materials';
     if (rel === (typeof b.data.tools_list === 'string' ? b.data.tools_list : 'tools.csv')) return 'tools';
     if (rel === 'provenance.md') return 'provenance';

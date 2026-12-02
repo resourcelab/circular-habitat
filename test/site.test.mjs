@@ -177,9 +177,33 @@ test('sauna size class is Not rated yet and the sauna is excluded from size filt
   assert.match(page, /data-type="sauna"[^>]*data-size=""/);
 });
 
+test('straw bale cabin shows the converted area from footprint.area_m2_converted', () => {
+  const html = fs.readFileSync(path.join(out, 'builds/straw-bale-cabin/index.html'), 'utf8');
+  const glance = html.slice(html.indexOf('id="glance"'), html.indexOf('id="overview"'));
+  assert.match(glance, /<dt>Area \(our conversion\)<\/dt><dd>≈ 83\.6 m² <span class="muted">\(converted by us; not printed in the source\)<\/span><\/dd>/);
+});
+
+test('each build page shows its license and the shared safety note', () => {
+  const safety = 'Check your own local building rules before you start — for example BR18 in Denmark — and consult a qualified builder.';
+  const expected = {
+    'chicken-coop': ['CC BY 4.0', 'Creative Commons Attribution 4.0 International License (CC BY 4.0)'],
+    'straw-bale-cabin': ['CC BY-SA 3.0', 'https://web.archive.org/web/20140409212722/http://openarchitecturenetwork.org/node/641'],
+    'timber-frame-sauna': ['CC BY-SA 4.0', 'Creative Commons Attribution-ShareAlike 4.0 International License (CC BY-SA 4.0)'],
+    'compost-toilet': ['CC0 1.0', 'This package has no LICENSE.md'],
+  };
+  for (const [slug, bits] of Object.entries(expected)) {
+    const html = fs.readFileSync(path.join(out, 'builds', slug, 'index.html'), 'utf8');
+    assert.ok(html.includes(`<aside class="safety`), `${slug} safety box`);
+    assert.ok(html.includes(safety), `${slug} safety note`);
+    for (const bit of bits) assert.ok(html.includes(bit), `${slug} missing ${bit}`);
+  }
+});
+
 test('forbidden word is absent from output, generator, site, tests and docs', () => {
-  const dirs = [out, path.join(ROOT, 'scripts'), path.join(ROOT, 'site'), path.join(ROOT, 'test')];
-  const files = dirs.flatMap((d) => walk(d).map((f) => path.join(d, f))).filter((f) => !/\.(png|pdf|odg|odt|zip)$/.test(f));
-  for (const f of ['README.md', 'package.json', '.gitignore']) files.push(path.join(ROOT, f));
+  const dirs = [out, path.join(ROOT, 'scripts'), path.join(ROOT, 'site'), path.join(ROOT, 'test'), path.join(ROOT, 'docs')];
+  const files = dirs.filter((d) => fs.existsSync(d)).flatMap((d) => walk(d).map((f) => path.join(d, f))).filter((f) => !/\.(png|pdf|odg|odt|zip)$/.test(f));
+  for (const f of ['README.md', 'package.json', 'package-lock.json', '.gitignore']) files.push(path.join(ROOT, f));
+  assert.ok(dirs.includes(path.join(ROOT, 'docs')));
+  assert.ok(files.some((f) => f.endsWith('package-lock.json')));
   for (const f of files) assert.ok(!FORBIDDEN_RE.test(fs.readFileSync(f, 'utf8')), `forbidden word in ${f}`);
 });

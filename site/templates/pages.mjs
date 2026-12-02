@@ -156,7 +156,8 @@ export function buildPage(b, { safetyNote, dl }) {
   const one = (role) => dl.byRole(role)[0];
   const fpNote = f.fpSource === 'not_stated' ? 'The source states no footprint.' : '';
   const conflictTag = f.footprintConflict ? ' <span class="chip chip-conflict">Source conflict</span>' : '';
-  const areaConv = d.area_m2_converted ? `<div><dt>Area (our conversion)</dt><dd>≈ ${esc(d.area_m2_converted)} m² <span class="muted">(converted by us; not printed in the source)</span></dd></div>` : '';
+  const areaM2 = d.area_m2_converted ?? d.footprint?.area_m2_converted;
+  const areaConv = areaM2 ? `<div><dt>Area (our conversion)</dt><dd>≈ ${esc(areaM2)} m² <span class="muted">(converted by us; not printed in the source)</span></dd></div>` : '';
   const sizeClass = sizeClassHtml(f.sizeClassId);
   const mats = isBlank(d.materials) ? GAP : esc(d.materials.map(humanize).join(', '));
 
