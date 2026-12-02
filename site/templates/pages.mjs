@@ -7,12 +7,18 @@ import { planFileLanguage } from '../../scripts/lib/language.mjs';
 import { esc, urlPath, humanize, fmtSize, isBlank, describeLicense, markGaps, GAP } from '../../scripts/lib/util.mjs';
 
 const SIZE_CLASS = { under_20m2: 'Under 20 m²', '20_to_50m2': '20–50 m²', '50_to_100m2': '50–100 m²', over_100m2: 'Over 100 m²' };
+const SIZE_ORDER = ['under_20m2', '20_to_50m2', '50_to_100m2', 'over_100m2'];
 const IMAGE_EXT = new Set(['.png', '.jpg', '.jpeg', '.gif', '.webp', '.svg']);
 const UNPUBLISHED = new Set(['candidate', 'under_review', 'incomplete']);
 const NOT_RATED = 'Not rated yet';
 
 const val = (v) => (isBlank(v) ? GAP : esc(v));
 const difficultyHtml = (v) => (isBlank(v) ? NOT_RATED : esc(v));
+// A class is derived only from a single stated footprint. Conflicting, missing, or blank figures are not a class.
+const unambiguousFootprint = (fp) => !!fp && fp.source === 'stated' && !isBlank(fp.as_stated_in_source);
+const sizeClassHtml = (id) => (id
+  ? `${esc(SIZE_CLASS[id] ?? humanize(id))} <span class="muted">(derived by us from the figures above; see footprint note)</span>`
+  : NOT_RATED);
 const licenseLink = (id) => {
   const l = describeLicense(id);
   if (!l) return GAP;
@@ -35,6 +41,7 @@ export function buildFacts(b) {
     footprint: fp.as_stated_in_source,
     fpSource,
     footprintConflict: fp.source === 'stated_inconsistent',
+    sizeClassId: unambiguousFootprint(fp) && !isBlank(d.size_class) ? d.size_class : '',
     statusLabel: isBlank(d.pipeline_status) ? null : humanize(d.pipeline_status),
     unpublished: UNPUBLISHED.has(d.pipeline_status),
     difficulty: d.difficulty,
@@ -44,7 +51,7 @@ export function buildFacts(b) {
 function card(b, root) {
   const f = buildFacts(b);
   const conflict = f.footprintConflict ? '<span class="chip chip-conflict">Source conflict</span> ' : '';
-  return `<li class="card" data-type="${esc(f.type ?? '')}" data-style="${esc(f.style ?? '')}" data-difficulty="${esc(isBlank(f.difficulty) ? '' : f.difficulty)}">
+  return `<li class="card" data-type="${esc(f.type ?? '')}" data-style="${esc(f.style ?? '')}" data-size="${esc(f.sizeClassId)}" data-difficulty="${esc(isBlank(f.difficulty) ? '' : f.difficulty)}">
   <h3><a href="${root}builds/${urlPath(b.slug)}/index.html">${esc(b.data.title)}</a></h3>
   <p class="chips"><span class="chip">${f.typeLabel ? esc(f.typeLabel) : GAP}</span><span class="chip">${f.styleLabel ? esc(f.styleLabel) : GAP}</span>${f.statusLabel ? `<span class="chip chip-status">${esc(f.statusLabel)}</span>` : ''}</p>
   <dl class="mini">
@@ -79,11 +86,16 @@ export function libraryPage({ builds }) {
   const difficultyFilter = rated.length
     ? `<label>Difficulty <select id="f-difficulty" name="difficulty"><option value="">All difficulties</option>${rated.map((v) => `<option value="${esc(v)}">${esc(String(v))}</option>`).join('')}</select></label>`
     : '';
+  const sizeIds = SIZE_ORDER.filter((id) => builds.some((b) => buildFacts(b).sizeClassId === id));
+  const sizeFilter = sizeIds.length
+    ? `<label>Size class <select id="f-size" name="size"><option value="">All sizes</option>${sizeIds.map((id) => `<option value="${esc(id)}">${esc(SIZE_CLASS[id] ?? humanize(id))}</option>`).join('')}</select></label>`
+    : '';
   const main = `<h1>Library</h1>
 <p>${builds.length} build${builds.length === 1 ? '' : 's'}. Each page has the plans, materials, tools, manual and source details, all downloadable.</p>
 <form class="filters" id="filters" hidden aria-label="Filter builds">
   <label>Building type <select id="f-type" name="type"><option value="">All types</option>${opts('building_type')}</select></label>
   <label>Style <select id="f-style" name="style"><option value="">All styles</option>${opts('style')}</select></label>
+  ${sizeFilter}
   ${difficultyFilter}
   <button type="button" id="f-reset">Reset</button>
 </form>
@@ -145,7 +157,7 @@ export function buildPage(b, { safetyNote, dl }) {
   const fpNote = f.fpSource === 'not_stated' ? 'The source states no footprint.' : '';
   const conflictTag = f.footprintConflict ? ' <span class="chip chip-conflict">Source conflict</span>' : '';
   const areaConv = d.area_m2_converted ? `<div><dt>Area (our conversion)</dt><dd>≈ ${esc(d.area_m2_converted)} m² <span class="muted">(converted by us; not printed in the source)</span></dd></div>` : '';
-  const sizeClass = isBlank(d.size_class) ? GAP : `${esc(SIZE_CLASS[d.size_class] ?? humanize(d.size_class))}${f.fpSource && f.fpSource !== 'stated' ? ' <span class="muted">(derived by us from the figures above; see footprint note)</span>' : ''}`;
+  const sizeClass = sizeClassHtml(f.sizeClassId);
   const mats = isBlank(d.materials) ? GAP : esc(d.materials.map(humanize).join(', '));
 
   const attribution = !isBlank(d.required_attribution) ? `<blockquote>${esc(d.required_attribution)}</blockquote>`

@@ -136,6 +136,47 @@ test('compost toilet labels German plan files from the package notes', () => {
   assert.equal(/SOURCES\.md<\/span> <span class="chip chip-lang">/.test(plans), false);
 });
 
+test('sauna size class is Not rated yet and the sauna is excluded from size filtering', () => {
+  const glanceOf = (slug) => {
+    const html = fs.readFileSync(path.join(out, 'builds', slug, 'index.html'), 'utf8');
+    return html.slice(html.indexOf('id="glance"'), html.indexOf('id="overview"'));
+  };
+  const sauna = glanceOf('timber-frame-sauna');
+  assert.match(sauna, /<dt>Size class<\/dt><dd>Not rated yet<\/dd>/);
+  assert.equal(sauna.includes('20–50'), false);
+  assert.equal(sauna.includes('20_to_50m2'), false);
+
+  const library = fs.readFileSync(path.join(out, 'library/index.html'), 'utf8');
+  const select = library.match(/<select id="f-size"[\s\S]*?<\/select>/);
+  assert.ok(select, 'size filter should exist for builds with one unambiguous footprint');
+  const values = [...select[0].matchAll(/<option value="([^"]*)"/g)].map((m) => m[1]).filter(Boolean);
+  assert.deepEqual(values, ['under_20m2', '50_to_100m2']);
+  assert.equal(select[0].includes('20–50'), false);
+  assert.equal(select[0].includes('20_to_50m2'), false);
+  const cardAt = (type) => {
+    const start = library.indexOf(`data-type="${type}"`);
+    return library.slice(start, library.indexOf('</li>', start));
+  };
+  const saunaCard = cardAt('sauna');
+  assert.match(saunaCard, /data-size=""/);
+  for (const value of values) assert.equal(saunaCard.includes(`data-size="${value}"`), false, value);
+  assert.match(cardAt('animal_housing'), /data-size="under_20m2"/);
+  assert.match(cardAt('house'), /data-size="50_to_100m2"/);
+  assert.match(cardAt('bathroom'), /data-size=""/);
+  assert.match(glanceOf('chicken-coop'), /<dt>Size class<\/dt><dd>Under 20 m² <span class="muted">\(derived by us from the figures above; see footprint note\)<\/span><\/dd>/);
+  assert.match(glanceOf('straw-bale-cabin'), /<dt>Size class<\/dt><dd>50–100 m² <span class="muted">\(derived by us from the figures above; see footprint note\)<\/span><\/dd>/);
+  assert.match(glanceOf('compost-toilet'), /<dt>Size class<\/dt><dd>Not rated yet<\/dd>/);
+
+  const page = libraryPage({ builds: [
+    { slug: 'conflict', planFiles: [], data: { title: 'Conflict', building_type: 'sauna', style: 'stick-framing', size_class: '20_to_50m2', footprint: { source: 'stated_inconsistent', as_stated_in_source: '240 sf vs 192 sf' } } },
+    { slug: 'clear', planFiles: [], data: { title: 'Clear', building_type: 'house', style: 'stick-framing', size_class: 'under_20m2', footprint: { source: 'stated', as_stated_in_source: '2 m x 2 m' } } },
+  ] });
+  const filter = page.match(/<select id="f-size"[\s\S]*?<\/select>/)[0];
+  assert.match(filter, /value="under_20m2"/);
+  assert.equal(filter.includes('20_to_50m2'), false);
+  assert.match(page, /data-type="sauna"[^>]*data-size=""/);
+});
+
 test('forbidden word is absent from output, generator, site, tests and docs', () => {
   const dirs = [out, path.join(ROOT, 'scripts'), path.join(ROOT, 'site'), path.join(ROOT, 'test')];
   const files = dirs.flatMap((d) => walk(d).map((f) => path.join(d, f))).filter((f) => !/\.(png|pdf|odg|odt|zip)$/.test(f));
